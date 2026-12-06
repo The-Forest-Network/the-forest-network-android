@@ -166,7 +166,7 @@ class OnBoardingPresenter(
             mustChooseAccountProvider = mustChooseAccountProvider,
             canLoginWithQrCode = canLoginWithQrCode,
             canCreateAccount = OnBoardingConfig.CAN_CREATE_ACCOUNT && if (forcedAccountProvider != null) {
-                forcedHomeserverDetails?.supportsOAuthLogin == true
+                forcedHomeserverDetails?.supportsOAuthLogin ?: true
             } else {
                 defaultAccountProvider == null && canConnectToAnyAccountProvider
             },
