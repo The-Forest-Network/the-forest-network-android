@@ -73,6 +73,8 @@ class OnBoardingPresenter(
         // When locked to a single forced homeserver, whether "Create account" can be offered depends on
         // whether *that* homeserver supports OAuth registration, not on canConnectToAnyHomeserver (which is
         // always false in this case and says nothing about the forced homeserver's own capabilities).
+        // The button is offered until the homeserver says it does not support it: adding it once the request
+        // returns would move the rest of the screen. Submitting before then resolves the homeserver itself.
         val forcedHomeserverDetails by produceState<MatrixHomeServerDetails?>(initialValue = null, forcedAccountProvider) {
             value = forcedAccountProvider?.let { authenticationService.setHomeserver(it).getOrNull() }
         }
@@ -132,7 +134,7 @@ class OnBoardingPresenter(
                             homeserverUrl = event.defaultAccountProvider,
                             resolvedHomeserverUrl = null,
                             loginHint = null,
-                            // Already resolved to gate canCreateAccount above; reuse it instead of a second setHomeserver call.
+                            // Reuse the details resolved for canCreateAccount above, if available, instead of a second setHomeserver call.
                             preConfiguredDetails = forcedHomeserverDetails,
                         )
                     )
@@ -157,7 +159,7 @@ class OnBoardingPresenter(
             mustChooseAccountProvider = mustChooseAccountProvider,
             canLoginWithQrCode = canLoginWithQrCode,
             canCreateAccount = OnBoardingConfig.CAN_CREATE_ACCOUNT && if (forcedAccountProvider != null) {
-                forcedHomeserverDetails?.supportsOAuthLogin == true
+                forcedHomeserverDetails?.supportsOAuthLogin != false
             } else {
                 defaultAccountProvider == null && canConnectToAnyHomeserver
             },

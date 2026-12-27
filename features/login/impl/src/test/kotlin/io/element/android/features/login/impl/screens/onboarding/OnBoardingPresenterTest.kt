@@ -233,12 +233,15 @@ class OnBoardingPresenterTest {
             ),
             enterpriseService = FakeEnterpriseService(
                 defaultHomeserverListResult = { listOf(ACCOUNT_PROVIDER_FROM_CONFIG) },
+                isElementProEnforcedResult = { false },
             ),
             authenticationService = FakeMatrixAuthenticationService(
                 setHomeserverResult = { Result.success(aMatrixHomeServerDetails(supportsOAuthLogin = false)) },
             ),
         )
         presenter.test {
+            skipItems(1)
+            // Settling forcedHomeserverDetails (resolved asynchronously via setHomeserver) recomposes once more.
             skipItems(1)
             awaitItem().also {
                 assertThat(it.defaultAccountProvider).isEqualTo(ACCOUNT_PROVIDER_FROM_CONFIG)
@@ -287,6 +290,22 @@ class OnBoardingPresenterTest {
                 assertThat(it.defaultAccountProvider).isEqualTo(ACCOUNT_PROVIDER_FROM_CONFIG)
                 assertThat(it.canCreateAccount).isFalse()
             }
+        }
+    }
+
+    @Test
+    fun `present - forced account provider offers create account before the homeserver has answered`() = runTest {
+        val presenter = createPresenter(
+            enterpriseService = FakeEnterpriseService(
+                defaultHomeserverListResult = { listOf(ACCOUNT_PROVIDER_FROM_CONFIG) },
+            ),
+            authenticationService = FakeMatrixAuthenticationService(
+                setHomeserverResult = { Result.failure(AN_EXCEPTION) },
+            ),
+        )
+        presenter.test {
+            assertThat(awaitItem().canCreateAccount).isEqualTo(OnBoardingConfig.CAN_CREATE_ACCOUNT)
+            cancelAndIgnoreRemainingEvents()
         }
     }
 
