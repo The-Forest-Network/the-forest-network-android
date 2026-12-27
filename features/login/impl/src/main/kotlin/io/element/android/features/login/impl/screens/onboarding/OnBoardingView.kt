@@ -222,6 +222,8 @@ private fun OnBoardingContent(state: OnBoardingState) {
             style = ElementTheme.typography.fontBodyLgRegular,
             textAlign = TextAlign.Center,
         )
+        // Keeps the text clear of the buttons when there is no spare height to share out.
+        Spacer(modifier = Modifier.height(16.dp))
         Spacer(modifier = Modifier.weight(2f))
     }
 }
