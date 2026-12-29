@@ -29,6 +29,12 @@ import org.junit.Test
 
 class DefaultPusherSubscriberTest {
     @Test
+    fun `the pusher app ID is the one our push gateway knows`() {
+        // A literal on purpose: comparing with a constant would not catch a fallback to another app ID.
+        assertThat(BuildConfig.PUSHER_APP_ID).isEqualTo("earth.theforestnetwork.village.android")
+    }
+
+    @Test
     fun `test register pusher OK`() = runTest {
         testRegisterPusher(
             currentPushKey = null,

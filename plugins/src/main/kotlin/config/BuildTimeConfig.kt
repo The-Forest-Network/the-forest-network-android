@@ -37,7 +37,8 @@ object BuildTimeConfig {
     val BUG_REPORT_APP_NAME: String? = null
     const val PUSH_CONFIG_INCLUDE_FIREBASE: Boolean = true
     const val PUSH_CONFIG_INCLUDE_UNIFIED_PUSH: Boolean = true
-    val PUSHER_APP_ID_RELEASE: String? = null
-    val PUSHER_APP_ID_DEBUG: String? = null
-    val PUSHER_APP_ID_NIGHTLY: String? = null
+    // Must match an app ID in our Sygnal config, otherwise the push gateway rejects the pusher and push stops working.
+    const val PUSHER_APP_ID_RELEASE: String = APPLICATION_ID
+    const val PUSHER_APP_ID_DEBUG: String = APPLICATION_ID
+    const val PUSHER_APP_ID_NIGHTLY: String = APPLICATION_ID
 }
