@@ -9,12 +9,18 @@
 package io.element.android.libraries.designsystem.atomic.pages
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -54,24 +60,33 @@ fun OnBoardingPage(
         if (renderBackground) {
             OnBoardingBackground()
         }
-        Column(
+        BoxWithConstraints(
             modifier = Modifier
                 .fillMaxSize()
-                .systemBarsPadding()
-                .padding(all = 20.dp),
+                .systemBarsPadding(),
         ) {
-            // Content
             Column(
                 modifier = Modifier
-                    .weight(1f)
-                    .fillMaxWidth(),
-                horizontalAlignment = contentAlignment,
+                    .fillMaxWidth()
+                    // Fill the screen, and scroll when the content and footer are taller than it.
+                    .verticalScroll(rememberScrollState())
+                    .heightIn(min = maxHeight)
+                    .height(IntrinsicSize.Max)
+                    .padding(all = 20.dp),
             ) {
-                content()
-            }
-            // Footer
-            Box(modifier = Modifier.padding(horizontal = 16.dp)) {
-                footer()
+                // Content
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxWidth(),
+                    horizontalAlignment = contentAlignment,
+                ) {
+                    content()
+                }
+                // Footer
+                Box(modifier = Modifier.padding(horizontal = 16.dp)) {
+                    footer()
+                }
             }
         }
     }
