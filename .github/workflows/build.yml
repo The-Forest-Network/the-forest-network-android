@@ -80,6 +80,26 @@ jobs:
           path: |
             app/build/outputs/apk/gplay/debug/*-universal-debug.apk
             app/build/outputs/apk/fdroid/debug/*-universal-debug.apk
+      # Fetched by our own build server, which serves the install link below
+      - name: Upload arm64 debug APK
+        if: ${{ matrix.variant == 'debug' }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: elementx-debug-arm64
+          path: app/build/outputs/apk/gplay/debug/app-gplay-arm64-v8a-debug.apk
+          if-no-files-found: error
+      - name: Add or update PR comment with the install link
+        # Builds from forks are never hosted
+        if: ${{ matrix.variant == 'debug' && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository }}
+        continue-on-error: true
+        uses: NejcZdovc/comment-pr@a423635d183a8259308e80593c96fecf31539c26 # v2.1.0
+        with:
+          message: |
+            :iphone: Install the debug build (arm64 only) on your phone: https://builds.theforestnetwork.earth/pr/${{ github.event.pull_request.number }}/app.apk
+            Built from ${{ github.event.pull_request.head.sha }}. The link can take a few minutes to update.
+          identifier: "GITHUB_COMMENT_INSTALL_LINK"
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - uses: rnkdsh/action-upload-diawi@76778fcd1f9f589efaaa62f63d5f03430bbb1306 # v1.5.13
         id: diawi
         # Do not fail the whole build if Diawi upload fails
