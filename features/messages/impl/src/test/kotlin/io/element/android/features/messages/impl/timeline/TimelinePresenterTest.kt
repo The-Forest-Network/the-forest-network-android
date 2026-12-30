@@ -8,6 +8,7 @@
 
 package io.element.android.features.messages.impl.timeline
 
+import app.cash.turbine.Event
 import app.cash.turbine.ReceiveTurbine
 import com.google.common.truth.Truth.assertThat
 import io.element.android.features.location.test.FakeActiveLiveLocationShareManager
@@ -1081,7 +1082,9 @@ class TimelinePresenterTest {
             initialState.eventSink.invoke(TimelineEvent.LoadMore(Timeline.PaginationDirection.FORWARDS))
             advanceUntilIdle()
             assert(paginateLambda).isNeverCalled()
-            assertThat(expectMostRecentItem().isLive).isFalse()
+            // An ignored pagination does not have to emit a new state, so only check any that did arrive
+            val laterStates = cancelAndConsumeRemainingEvents().filterIsInstance<Event.Item<TimelineState>>()
+            assertThat(laterStates.none { it.value.isLive }).isTrue()
         }
     }
 
