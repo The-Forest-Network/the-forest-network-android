@@ -162,7 +162,8 @@ fun ElementTheme(
                 navigationBarStyle = if (darkTheme) {
                     SystemBarStyle.dark(Color.Transparent.toArgb())
                 } else {
-                    SystemBarStyle.light(Color.Transparent.toArgb(), Color.Transparent.toArgb())
+                    // Android 7 cannot draw dark navigation icons, and uses darkScrim to keep its white ones visible.
+                    SystemBarStyle.light(Color.Transparent.toArgb(), Color.Black.copy(alpha = 0.5f).toArgb())
                 }
             )
         }
