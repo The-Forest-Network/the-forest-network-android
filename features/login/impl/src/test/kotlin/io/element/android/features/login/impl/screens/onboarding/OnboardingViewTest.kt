@@ -142,8 +142,7 @@ class OnboardingViewTest : RobolectricTestParameter() {
                 eventSink = eventSink,
             ),
         )
-        val buttonText = activity!!.getString(R.string.screen_onboarding_sign_in_to, "element.io")
-        onNodeWithText(buttonText).performClick()
+        clickOn(R.string.screen_change_server_navigation_title_login)
         eventSink.assertSingle(OnBoardingEvent.OnSignIn("element.io"))
     }
 

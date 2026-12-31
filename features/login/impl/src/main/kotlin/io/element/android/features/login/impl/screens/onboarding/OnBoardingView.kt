@@ -278,7 +278,8 @@ private fun OnBoardingButtons(
             )
         } else {
             Button(
-                text = stringResource(id = R.string.screen_onboarding_sign_in_to, defaultAccountProvider),
+                // Not "Sign in to <server>": there is only one server, and its address does not fit on the button.
+                text = stringResource(id = R.string.screen_change_server_navigation_title_login),
                 showProgress = isSigningIn,
                 onClick = {
                     lastSubmittedAction = SubmittedAction.SignIn
