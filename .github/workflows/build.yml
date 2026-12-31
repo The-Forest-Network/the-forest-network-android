@@ -88,6 +88,17 @@ jobs:
           name: elementx-debug-arm64
           path: app/build/outputs/apk/gplay/debug/app-gplay-arm64-v8a-debug.apk
           if-no-files-found: error
+      - name: Read the version of the arm64 debug APK
+        id: apk_version
+        if: ${{ matrix.variant == 'debug' && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository }}
+        # The install link is still posted without it
+        continue-on-error: true
+        run: |
+          read -r code name < <("$ANDROID_HOME"/build-tools/37.0.0/aapt dump badging \
+            app/build/outputs/apk/gplay/debug/app-gplay-arm64-v8a-debug.apk \
+            | sed -n "s/^package: .* versionCode='\([0-9]*\)' versionName='\([^']*\)'.*/\1 \2/p")
+          # The last digit of the APK's version code is its ABI, see abiVersionCodes in app/build.gradle.kts
+          echo "text=Version $name ($((code / 10))). The app shows it as $name ($code)." >> "$GITHUB_OUTPUT"
       - name: Add or update PR comment with the install link
         # Builds from forks are never hosted
         if: ${{ matrix.variant == 'debug' && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository }}
@@ -96,6 +107,7 @@ jobs:
         with:
           message: |
             :iphone: Install the debug build (arm64 only) on your phone: https://builds.theforestnetwork.earth/pr/${{ github.event.pull_request.number }}/app.apk
+            ${{ steps.apk_version.outputs.text }}
             Built from ${{ github.event.pull_request.head.sha }}. The link can take a few minutes to update.
           identifier: "GITHUB_COMMENT_INSTALL_LINK"
         env:
