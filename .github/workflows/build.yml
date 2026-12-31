@@ -71,7 +71,7 @@ jobs:
           ELEMENT_CALL_POSTHOG_API_HOST: ${{ secrets.ELEMENT_CALL_POSTHOG_API_HOST }}
           ELEMENT_CALL_POSTHOG_API_KEY: ${{ secrets.ELEMENT_CALL_POSTHOG_API_KEY }}
           ELEMENT_CALL_RAGESHAKE_URL: ${{ secrets.ELEMENT_CALL_RAGESHAKE_URL }}
-        run: ./gradlew :app:assembleGplayDebug app:assembleFDroidDebug -PallWarningsAsErrors=true $CI_GRADLE_ARG_PROPERTIES
+        run: ./gradlew :app:assembleGplayDebug app:assembleFDroidDebug -PallWarningsAsErrors=true -PdebugBuildNumber=${{ github.run_number }} $CI_GRADLE_ARG_PROPERTIES
       - name: Upload debug APKs
         if: ${{ matrix.variant == 'debug' }}
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
@@ -86,7 +86,10 @@ jobs:
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: elementx-debug-arm64
-          path: app/build/outputs/apk/gplay/debug/app-gplay-arm64-v8a-debug.apk
+          # The build server reads the version from output-metadata.json
+          path: |
+            app/build/outputs/apk/gplay/debug/app-gplay-arm64-v8a-debug.apk
+            app/build/outputs/apk/gplay/debug/output-metadata.json
           if-no-files-found: error
       - name: Read the build time and version of the arm64 debug APK
         id: apk_info
