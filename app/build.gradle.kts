@@ -215,7 +215,13 @@ androidComponents {
         "x86_64" to 4,
     )
 
+    // Set by the CI so that each debug build has its own, higher number whatever its branch.
+    // Android refuses to install a lower version code over a higher one.
+    val debugBuildNumber = providers.gradleProperty("debugBuildNumber").orNull?.toInt()
+
     onVariants { variant ->
+        val buildNumber = debugBuildNumber.takeIf { variant.buildType == "debug" }
+
         // Register the R8 keep rules source folders for optimized build types (release, nightly).
         // Replaces the deprecated `optimization.keepRules.files` DSL (AGP 9+).
         if (variant.buildType != "debug") {
@@ -249,7 +255,7 @@ androidComponents {
             val abiCode = abiVersionCodes[name] ?: 0
             // Assigns the new version code to output.versionCode, which changes the version code
             // for only the output APK, not for the variant itself.
-            output.versionCode.set((output.versionCode.orNull ?: 0) * 10 + abiCode)
+            output.versionCode.set((buildNumber ?: output.versionCode.orNull ?: 0) * 10 + abiCode)
         }
     }
 
