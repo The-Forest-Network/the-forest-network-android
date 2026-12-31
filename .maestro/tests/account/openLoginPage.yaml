@@ -1,7 +1,7 @@
 appId: ${MAESTRO_APP_ID}
 ---
 # The app only allows our own homeserver, so there is no account provider to choose.
-- tapOn: "Sign in to .*"
+- tapOn: "Sign in"
 ## MAS page
 - retry:
     maxRetries: 3
