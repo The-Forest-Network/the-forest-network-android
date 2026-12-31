@@ -1,0 +1,7 @@
+appId: ${MAESTRO_APP_ID}
+androidWebViewHierarchy: devtools
+---
+# Runs on every pull request, so it must not need an account: the app starts, and signing in reaches
+# our login page.
+- runFlow: tests/init.yaml
+- runFlow: tests/account/openLoginPage.yaml
