@@ -8,6 +8,8 @@
 # Please see LICENSE in the repository root for full details.
 #
 
+# Usage: maestro-local-with-screen-recording.sh <apk> <flow>
+
 # First we disable the onboarding flow on Chrome, which is a source of issues
 # (see https://stackoverflow.com/a/64629745)
 echo "Disabling Chrome onboarding flow"
@@ -15,7 +17,7 @@ adb shell am set-debug-app --persistent com.android.chrome
 adb shell 'echo "chrome --disable-fre --no-default-browser-check --no-first-run" > /data/local/tmp/chrome-command-line'
 adb shell am start -n com.android.chrome/com.google.android.apps.chrome.Main
 
-adb install -r $1
+adb install -r "$1"
 echo "Starting the screen recording..."
 adb push .github/workflows/scripts/maestro/local-recording.sh /data/local/tmp/
 adb shell "chmod +x /data/local/tmp/local-recording.sh"
@@ -24,7 +26,7 @@ mkdir -p ~/.maestro/tests
 adb logcat 'org.matrix.rust.sdk:D *:S' > ~/.maestro/tests/logcat.txt &
 adb shell "/data/local/tmp/local-recording.sh & echo \$! > /data/local/tmp/screenrecord_pid.txt" &
 set +e
-~/.maestro/bin/maestro test .maestro/allTests.yaml
+~/.maestro/bin/maestro test "$2"
 TEST_STATUS=$?
 echo "Test run completed with status $TEST_STATUS"
 
