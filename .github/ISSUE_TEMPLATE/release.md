@@ -1,6 +1,6 @@
 ---
 name: Release checklist
-about: Steps to ship an Android build to Google Play.
+about: Steps to ship a Forest Network Android build to Google Play.
 title: "Release <version> (versionCode <number>)"
 labels: ''
 assignees: ''
