@@ -4,6 +4,11 @@ name: Maestro (local)
 on:
   workflow_dispatch:
   pull_request:
+    paths-ignore:
+      - "**/*.md"
+      - "docs/**"
+      - ".github/ISSUE_TEMPLATE/**"
+      - "LICENSE*"
 
 permissions: {}
 
