@@ -3,9 +3,13 @@ name: Code Quality Checks
 on:
   workflow_dispatch:
   pull_request:
+    paths-ignore:
+      - ".github/ISSUE_TEMPLATE/**"
   merge_group:
   push:
     branches: [ main, develop ]
+    paths-ignore:
+      - ".github/ISSUE_TEMPLATE/**"
 
 permissions: {}
 

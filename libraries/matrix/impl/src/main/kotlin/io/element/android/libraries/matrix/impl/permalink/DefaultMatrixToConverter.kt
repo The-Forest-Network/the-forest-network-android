@@ -31,11 +31,15 @@ class DefaultMatrixToConverter : MatrixToConverter {
      * Also convert links coming from the matrix.to website:
      * - element://room/#element-android:matrix.org                  ->  https://matrix.to/#/#element-android:matrix.org
      * - element://user/@alice:matrix.org                            ->  https://matrix.to/#/@alice:matrix.org
+     * And the chat links from our own website:
+     * - theforestnetwork://room/!abc:example.org/$event                   ->  https://matrix.to/#/!abc:example.org/$event
      */
     override fun convert(uri: Uri): Uri? {
         val uriString = uri.toString()
             // Handle links coming from the matrix.to website.
             .replacePrefix(MATRIX_TO_CUSTOM_SCHEME_BASE_URL, "https://app.element.io/#/")
+            // And from ours.
+            .replacePrefix(FOREST_NETWORK_SCHEME_BASE_URL, "https://app.element.io/#/")
         val baseUrl = MatrixConfiguration.MATRIX_TO_PERMALINK_BASE_URL
 
         return when {
@@ -53,6 +57,7 @@ class DefaultMatrixToConverter : MatrixToConverter {
 
     companion object {
         private const val MATRIX_TO_CUSTOM_SCHEME_BASE_URL = "element://"
+        private const val FOREST_NETWORK_SCHEME_BASE_URL = "theforestnetwork://"
         private val SUPPORTED_PATHS = listOf(
             "/#/room/",
             "/#/user/",
