@@ -25,7 +25,6 @@ Why it works this way: [decision 0005](https://github.com/The-Forest-Network/the
 ## Build
 
 - [ ] Check out the latest commit of the release branch. `git status` is clean.
-- [ ] `local.properties` has the `services.maptiler.*` keys, or maps won't work in the build.
 - [ ] In Android Studio: **Build → Generate Signed App Bundle / APK → Android App Bundle**, select the existing upload key (don't create a new one) and the `gplayRelease` variant. Keep the keystore and passwords out of the repo, chat and issues.
 - [ ] Confirm the signed bundle has the expected package name, versionCode and versionName.
 - [ ] Tag the commit you built from `<version>-<build>`, where `<build>` is `VERSION_CODE` (e.g. `1.2.0-6`), and push only that tag (`git push origin <tag>`, never `--tags`).
