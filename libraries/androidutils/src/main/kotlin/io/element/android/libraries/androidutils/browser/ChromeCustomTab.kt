@@ -12,6 +12,7 @@ import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.os.Bundle
 import android.provider.Browser
+import androidx.annotation.ColorInt
 import androidx.browser.customtabs.CustomTabColorSchemeParams
 import androidx.browser.customtabs.CustomTabsIntent
 import androidx.browser.customtabs.CustomTabsSession
@@ -27,14 +28,22 @@ import java.util.Locale
 fun Activity.openUrlInChromeCustomTab(
     session: CustomTabsSession?,
     darkTheme: Boolean,
-    url: String
+    url: String,
+    @ColorInt toolbarColor: Int? = null,
+    // When true, the tab has no access to existing cookies/session data and discards its own on close.
+    // Used for flows (like OAuth account creation) where a stale cached browser session must not interfere.
+    ephemeralBrowsing: Boolean = false,
 ) {
     try {
         CustomTabsIntent.Builder()
             .setDefaultColorSchemeParams(
                 CustomTabColorSchemeParams.Builder()
-                    // TODO .setToolbarColor(ThemeUtils.getColor(context, android.R.attr.colorBackground))
-                    // TODO .setNavigationBarColor(ThemeUtils.getColor(context, android.R.attr.colorBackground))
+                    .apply {
+                        if (toolbarColor != null) {
+                            setToolbarColor(toolbarColor)
+                            setNavigationBarColor(toolbarColor)
+                        }
+                    }
                     .build()
             )
             .setColorScheme(
@@ -44,6 +53,7 @@ fun Activity.openUrlInChromeCustomTab(
                 }
             )
             .setShareIdentityEnabled(false)
+            .setEphemeralBrowsingEnabled(ephemeralBrowsing)
             // Note: setting close button icon does not work
             // .setCloseButtonIcon(BitmapFactory.decodeResource(context.resources, R.drawable.ic_back_24dp))
             // .setStartAnimations(context, R.anim.enter_fade_in, R.anim.exit_fade_out)

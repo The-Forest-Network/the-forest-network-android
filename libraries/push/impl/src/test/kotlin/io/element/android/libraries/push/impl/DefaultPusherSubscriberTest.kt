@@ -9,7 +9,6 @@
 package io.element.android.libraries.push.impl
 
 import com.google.common.truth.Truth.assertThat
-import io.element.android.appconfig.PushConfig
 import io.element.android.libraries.core.meta.BuildMeta
 import io.element.android.libraries.matrix.api.pusher.SetHttpPusherData
 import io.element.android.libraries.matrix.api.pusher.UnsetHttpPusherData
@@ -29,6 +28,12 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Test
 
 class DefaultPusherSubscriberTest {
+    @Test
+    fun `the pusher app ID is the one our push gateway knows`() {
+        // A literal on purpose: comparing with a constant would not catch a fallback to another app ID.
+        assertThat(BuildConfig.PUSHER_APP_ID).isEqualTo("earth.theforestnetwork.village.android")
+    }
+
     @Test
     fun `test register pusher OK`() = runTest {
         testRegisterPusher(
@@ -96,7 +101,7 @@ class DefaultPusherSubscriberTest {
                 value(
                     SetHttpPusherData(
                         pushKey = "aPushKey",
-                        appId = PushConfig.PUSHER_APP_ID,
+                        appId = BuildConfig.PUSHER_APP_ID,
                         url = "aGateway",
                         appDisplayName = "MyApp",
                         deviceDisplayName = "MyDevice",
@@ -163,7 +168,7 @@ class DefaultPusherSubscriberTest {
                 value(
                     UnsetHttpPusherData(
                         pushKey = "aPushKey",
-                        appId = PushConfig.PUSHER_APP_ID,
+                        appId = BuildConfig.PUSHER_APP_ID,
                     ),
                 )
             )

@@ -1,3 +1,4 @@
+import config.BuildTimeConfig
 import extension.buildConfigFieldStr
 import extension.setupDependencyInjection
 import extension.testCommonDependencies
@@ -27,6 +28,20 @@ android {
 
     buildFeatures {
         buildConfig = true
+    }
+
+    defaultConfig {
+        buildConfigFieldStr(
+            name = "URL_REQUEST_ACCOUNT",
+            value = BuildTimeConfig.URL_REQUEST_ACCOUNT ?: "https://element.io",
+        )
+    }
+
+    lint {
+        // Pre-existing StringFormatCount errors from Forest Network's branded onboarding
+        // strings losing their %1$s placeholder while untranslated locales kept it. See
+        // https://github.com/The-Forest-Network/the-forest-network-android/issues/18
+        baseline = file("lint-baseline.xml")
     }
 
     buildTypes {
@@ -69,6 +84,7 @@ dependencies {
     implementation(projects.libraries.sessionStorage.api)
     implementation(projects.libraries.qrcode)
     implementation(projects.libraries.oauth.api)
+    implementation(projects.libraries.preferences.api)
     implementation(projects.libraries.uiUtils)
     implementation(projects.libraries.wellknown.api)
     implementation(libs.androidx.browser)
@@ -80,6 +96,7 @@ dependencies {
     testImplementation(projects.features.login.test)
     testImplementation(projects.features.enterprise.test)
     testImplementation(projects.features.preferences.test)
+    testImplementation(projects.libraries.preferences.test)
     testImplementation(projects.libraries.matrix.test)
     testImplementation(projects.libraries.oauth.test)
     testImplementation(projects.libraries.permissions.test)

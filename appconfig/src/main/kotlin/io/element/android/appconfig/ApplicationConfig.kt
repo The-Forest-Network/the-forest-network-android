@@ -20,11 +20,11 @@ object ApplicationConfig {
     const val APPLICATION_NAME: String = ""
 
     /**
-     * Used in the strings to reference the Element client.
+     * Used in the strings to reference this client.
      * Cannot be empty.
      * For Element, the value is "Element".
      */
-    const val PRODUCTION_APPLICATION_NAME: String = "Element"
+    const val PRODUCTION_APPLICATION_NAME: String = "The Forest Network"
 
     /**
      * Used in the strings to reference the Element Desktop client, for instance Element Web.

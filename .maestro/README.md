@@ -18,11 +18,17 @@ To setup, please refer at [https://maestro.mobile.dev](https://maestro.mobile.de
 
 From root dir of the project
 
-*Note: Since Element X does not allow account creation, we have to use an existing account to run maestro test suite. So to run locally, please replace `user` and `123` with your test matrix.org account credentials, and `my room` with one of a room this account has joined. Note that the test will send messages to this room.*
+The smoke test needs no account:
+
+```shell
+maestro test -e MAESTRO_APP_ID=earth.theforestnetwork.village.android.debug .maestro/smokeTest.yaml
+```
+
+*Note: the whole suite needs an existing account. Please replace `user` and `123` with your test account credentials, and `my room` with one of a room this account has joined. Note that the test will send messages to this room, and create and delete rooms.*
 
 ```shell
 maestro test \
-    -e MAESTRO_APP_ID=io.element.android.x.debug \
+    -e MAESTRO_APP_ID=earth.theforestnetwork.village.android.debug \
     -e MAESTRO_USERNAME=user1 \
     -e MAESTRO_PASSWORD=123 \
     -e MAESTRO_RECOVERY_KEY=ABC \
@@ -52,8 +58,9 @@ Also, if updating the application code, do not forget to deploy again the applic
 
 ## CI
 
-The CI is running maestro using the workflow `.github/worflow/maestro.yaml` and [maestro cloud](https://cloud.mobile.dev/). For now we are limited to 100 runs a month.
-Some GitHub secrets are used to be able to do that: `MAESTRO_CLOUD_API_KEY`, for now api key from `benoitm@element.io` maestro cloud account, and `MATRIX_MAESTRO_ACCOUNT_PASSWORD` which is the password of the account `@maestroelement:matrix.org`. This account contains a room `MyRoom` to be able to run the maestro test suite.
+`.github/workflows/maestro-local.yml` runs `smokeTest.yaml` in an emulator on every pull request. It checks that the app starts and that signing in reaches the login page of our homeserver, so it needs no account, but it does need the homeserver to be up.
+
+`allTests.yaml` signs in and is not run by the CI: we have no test accounts for it yet, and its steps after the login page have not been checked against this app.
 
 ## iOS
 

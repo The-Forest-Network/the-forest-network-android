@@ -8,7 +8,6 @@
 
 package io.element.android.features.login.impl.screens.onboarding
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -20,20 +19,22 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Alignment.Companion.CenterHorizontally
-import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import io.element.android.compound.theme.ElementTheme
 import io.element.android.compound.tokens.generated.CompoundIcons
+import io.element.android.features.login.impl.BuildConfig
 import io.element.android.features.login.impl.R
+import io.element.android.features.login.impl.login.LoginModeEvent
 import io.element.android.features.login.impl.login.LoginModeView
 import io.element.android.libraries.architecture.AsyncData
 import io.element.android.libraries.designsystem.atomic.atoms.ElementLogoAtom
@@ -44,6 +45,7 @@ import io.element.android.libraries.designsystem.atomic.pages.OnBoardingPage
 import io.element.android.libraries.designsystem.components.BigIcon
 import io.element.android.libraries.designsystem.preview.ElementPreview
 import io.element.android.libraries.designsystem.preview.PreviewsDayNight
+import io.element.android.libraries.designsystem.text.stringWithLink
 import io.element.android.libraries.designsystem.theme.components.Button
 import io.element.android.libraries.designsystem.theme.components.Icon
 import io.element.android.libraries.designsystem.theme.components.IconButton
@@ -51,15 +53,14 @@ import io.element.android.libraries.designsystem.theme.components.IconSource
 import io.element.android.libraries.designsystem.theme.components.Text
 import io.element.android.libraries.designsystem.theme.components.TextButton
 import io.element.android.libraries.matrix.api.auth.OAuthDetails
+import io.element.android.libraries.permissions.api.localnetwork.LocalNetworkPermissionDialogView
 import io.element.android.libraries.testtags.TestTags
 import io.element.android.libraries.testtags.testTag
 import io.element.android.libraries.ui.strings.CommonStrings
 
-// Refs:
-// FTUE:
-// - https://www.figma.com/file/o9p34zmiuEpZRyvZXJZAYL/FTUE?type=design&node-id=133-5427&t=5SHVppfYzjvkEywR-0
-// ElementX:
-// - https://www.figma.com/file/0MMNu7cTOzLOlWb7ctTkv3/Element-X?type=design&node-id=1816-97419
+/**
+ * Ref: https://www.figma.com/design/pDlJZGBsri47FNTXMnEdXB/Compound-Android-Templates?node-id=41-6503
+ */
 @Composable
 fun OnBoardingView(
     state: OnBoardingState,
@@ -71,20 +72,28 @@ fun OnBoardingView(
     onOAuthDetails: (OAuthDetails) -> Unit,
     onNeedLoginPassword: () -> Unit,
     onLearnMoreClick: () -> Unit,
-    onCreateAccountContinue: (url: String) -> Unit,
     onReportProblem: () -> Unit,
+    onRequestAccountClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val loginView = @Composable {
         LoginModeView(
-            loginMode = state.loginMode,
+            loginMode = state.loginModeState.loginMode,
             onClearError = {
-                state.eventSink(OnBoardingEvents.ClearError)
+                state.eventSink(OnBoardingEvent.ClearError)
             },
             onLearnMoreClick = onLearnMoreClick,
             onOAuthDetails = onOAuthDetails,
             onNeedLoginPassword = onNeedLoginPassword,
-            onCreateAccountContinue = onCreateAccountContinue,
+        )
+        LocalNetworkPermissionDialogView(
+            dialog = state.loginModeState.localNetworkPermissionDialog,
+            onSubmit = {
+                state.loginModeState.eventSink(LoginModeEvent.RequestLocalNetworkPermission)
+            },
+            onDismiss = {
+                state.loginModeState.eventSink(LoginModeEvent.DismissLocalNetworkPermission)
+            }
         )
     }
     val buttons = @Composable {
@@ -94,6 +103,7 @@ fun OnBoardingView(
             onSignIn = onSignIn,
             onCreateAccount = onCreateAccount,
             onReportProblem = onReportProblem,
+            onRequestAccountClick = onRequestAccountClick,
         )
     }
 
@@ -186,69 +196,39 @@ private fun AddOtherAccountScaffold(
 
 @Composable
 private fun OnBoardingContent(state: OnBoardingState) {
-    Box(
+    // Stacked in one column rather than positioned independently, so the logo cannot overlap the text on shorter screens.
+    Column(
         modifier = Modifier.fillMaxSize(),
+        horizontalAlignment = CenterHorizontally,
     ) {
-        Box(
-            modifier = Modifier.fillMaxSize(),
-            contentAlignment = BiasAlignment(
-                horizontalBias = 0f,
-                verticalBias = -0.4f
-            )
-        ) {
-            ElementLogoAtom(
-                size = ElementLogoAtomSize.Large,
-                modifier = Modifier.padding(top = ElementLogoAtomSize.Large.shadowRadius / 2),
-                customLogoResId = state.onBoardingLogoResId,
-            )
-        }
-        Box(
-            modifier = Modifier.fillMaxSize(),
-            contentAlignment = BiasAlignment(
-                horizontalBias = 0f,
-                verticalBias = 0.6f
-            )
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth(),
-                horizontalAlignment = CenterHorizontally,
-            ) {
-                Text(
-                    text = stringResource(id = R.string.screen_onboarding_welcome_title),
-                    color = ElementTheme.colors.textPrimary,
-                    style = ElementTheme.typography.fontHeadingLgBold,
-                    textAlign = TextAlign.Center
-                )
-                Spacer(modifier = Modifier.height(8.dp))
-                Text(
-                    text = stringResource(id = R.string.screen_onboarding_welcome_message, state.productionApplicationName),
-                    color = ElementTheme.colors.textSecondary,
-                    style = ElementTheme.typography.fontBodyLgRegular.copy(fontSize = 17.sp),
-                    textAlign = TextAlign.Center
-                )
-            }
-        }
+        Spacer(modifier = Modifier.weight(3f))
+        ElementLogoAtom(
+            size = ElementLogoAtomSize.Large,
+            modifier = Modifier.padding(top = ElementLogoAtomSize.Large.shadowRadius / 2),
+            customLogoResId = state.onBoardingLogoResId,
+        )
+        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.weight(1f))
+        Text(
+            text = stringResource(id = R.string.screen_onboarding_welcome_title),
+            color = ElementTheme.colors.textPrimary,
+            style = ElementTheme.typography.fontHeadingLgBold,
+            textAlign = TextAlign.Center,
+        )
+        Spacer(modifier = Modifier.height(8.dp))
+        Text(
+            text = stringResource(id = R.string.screen_onboarding_welcome_message, state.productionApplicationName),
+            color = ElementTheme.colors.textPrimary,
+            style = ElementTheme.typography.fontBodyLgRegular,
+            textAlign = TextAlign.Center,
+        )
+        // Keeps the text clear of the buttons when there is no spare height to share out.
+        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.weight(2f))
     }
 }
 
-@Composable
-private fun OnBoardingLogo(
-    onBoardingLogoResId: Int,
-    modifier: Modifier = Modifier,
-) {
-    Box(
-        modifier = modifier
-            .fillMaxSize()
-            .padding(16.dp),
-        contentAlignment = Alignment.Center,
-    ) {
-        Image(
-            painter = painterResource(id = onBoardingLogoResId),
-            contentDescription = null
-        )
-    }
-}
+private enum class SubmittedAction { SignIn, CreateAccount }
 
 @Composable
 private fun OnBoardingButtons(
@@ -257,12 +237,19 @@ private fun OnBoardingButtons(
     onSignIn: (mustChooseAccountProvider: Boolean) -> Unit,
     onCreateAccount: () -> Unit,
     onReportProblem: () -> Unit,
+    onRequestAccountClick: () -> Unit,
 ) {
-    val isLoading by remember(state.loginMode) {
+    val isLoading by remember(state.loginModeState.loginMode) {
         derivedStateOf {
-            state.loginMode is AsyncData.Loading
+            state.loginModeState.loginMode is AsyncData.Loading
         }
     }
+    // Sign in and (when locked to a forced homeserver) create account both submit through the
+    // same loginModeState, so isLoading alone can't tell which button triggered it - without this,
+    // both buttons show a spinner together no matter which one was pressed.
+    var lastSubmittedAction by remember { mutableStateOf<SubmittedAction?>(null) }
+    val isSigningIn = isLoading && lastSubmittedAction == SubmittedAction.SignIn
+    val isCreatingAccount = isLoading && lastSubmittedAction == SubmittedAction.CreateAccount
 
     ButtonColumnMolecule {
         val signInButtonStringRes = if (state.canLoginWithQrCode || state.canCreateAccount) {
@@ -291,24 +278,56 @@ private fun OnBoardingButtons(
             )
         } else {
             Button(
-                text = stringResource(id = R.string.screen_onboarding_sign_in_to, defaultAccountProvider),
-                showProgress = isLoading,
+                // Not "Sign in to <server>": there is only one server, and its address does not fit on the button.
+                text = stringResource(id = R.string.screen_change_server_navigation_title_login),
+                showProgress = isSigningIn,
                 onClick = {
-                    state.eventSink(OnBoardingEvents.OnSignIn(defaultAccountProvider))
+                    lastSubmittedAction = SubmittedAction.SignIn
+                    state.eventSink(OnBoardingEvent.OnSignIn(defaultAccountProvider))
                 },
-                enabled = state.submitEnabled || isLoading,
+                enabled = state.submitEnabled || isSigningIn,
                 modifier = Modifier
                     .fillMaxWidth()
             )
         }
         if (state.canCreateAccount) {
+            // When locked to a single forced homeserver, defaultAccountProvider is that homeserver:
+            // submit registration directly rather than navigating to the account-provider
+            // confirmation screen, since there's no provider to confirm. Only that direct-submit
+            // path has a network round-trip to show loading/disabled state for; the navigation-only
+            // path (unlocked, multiple providers) stays a plain always-enabled button.
+            val forcedAccountProvider = state.defaultAccountProvider
             TextButton(
                 text = stringResource(id = R.string.screen_onboarding_sign_up),
-                onClick = onCreateAccount,
+                showProgress = forcedAccountProvider != null && isCreatingAccount,
+                onClick = {
+                    if (forcedAccountProvider != null) {
+                        lastSubmittedAction = SubmittedAction.CreateAccount
+                        state.eventSink(OnBoardingEvent.OnCreateAccount(forcedAccountProvider))
+                    } else {
+                        onCreateAccount()
+                    }
+                },
+                enabled = forcedAccountProvider == null || state.submitEnabled || isCreatingAccount,
                 modifier = Modifier
                     .fillMaxWidth()
             )
         }
+        val requestAccountText = stringWithLink(
+            textRes = R.string.screen_onboarding_request_account_message,
+            url = BuildConfig.URL_REQUEST_ACCOUNT,
+            linkTextRes = R.string.screen_onboarding_request_account_content_link,
+            onLinkClick = { onRequestAccountClick() },
+        )
+        Text(
+            text = requestAccountText,
+            style = ElementTheme.typography.fontBodySmRegular,
+            color = ElementTheme.colors.textSecondary,
+            textAlign = TextAlign.Center,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 8.dp)
+        )
         if (state.isAddingAccount.not()) {
             if (state.canReportBug) {
                 // Add a report problem text button. Use a Text since we need a special theme here.
@@ -323,8 +342,8 @@ private fun OnBoardingButtons(
             } else {
                 Text(
                     modifier = Modifier
-                        .clickable {
-                            state.eventSink(OnBoardingEvents.OnVersionClick)
+                        .clickable(role = Role.Button) {
+                            state.eventSink(OnBoardingEvent.OnVersionClick)
                         }
                         .padding(16.dp),
                     text = stringResource(id = R.string.screen_onboarding_app_version, state.version),
@@ -339,7 +358,7 @@ private fun OnBoardingButtons(
 @PreviewsDayNight
 @Composable
 internal fun OnBoardingViewPreview(
-    @PreviewParameter(OnBoardingStateProvider::class) state: OnBoardingState
+    @PreviewParameter(OnBoardingStatePreviewParam::class) state: OnBoardingState
 ) = ElementPreview {
     OnBoardingView(
         state = state,
@@ -352,6 +371,6 @@ internal fun OnBoardingViewPreview(
         onOAuthDetails = {},
         onNeedLoginPassword = {},
         onLearnMoreClick = {},
-        onCreateAccountContinue = {},
+        onRequestAccountClick = {},
     )
 }

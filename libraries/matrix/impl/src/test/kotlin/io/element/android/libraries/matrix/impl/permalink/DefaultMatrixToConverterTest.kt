@@ -10,12 +10,10 @@ package io.element.android.libraries.matrix.impl.permalink
 
 import android.net.Uri
 import com.google.common.truth.Truth.assertThat
+import io.element.android.tests.testutils.robolectric.RobolectricTest
 import org.junit.Test
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
 
-@RunWith(RobolectricTestRunner::class)
-class DefaultMatrixToConverterTest {
+class DefaultMatrixToConverterTest : RobolectricTest() {
     @Test
     fun `converting a matrix-to url does nothing`() {
         val url = Uri.parse("https://matrix.to/#/#element-android:matrix.org")
@@ -56,5 +54,11 @@ class DefaultMatrixToConverterTest {
     fun `converting url coming from the matrix-to website returns a matrix-to url for user case`() {
         val url = Uri.parse("element://user/@alice:matrix.org")
         assertThat(DefaultMatrixToConverter().convert(url)).isEqualTo(Uri.parse("https://matrix.to/#/@alice:matrix.org"))
+    }
+
+    @Test
+    fun `converting a chat link from our website returns a matrix-to url`() {
+        val url = Uri.parse("theforestnetwork://room/!abc:theforestnetwork.earth/\$event")
+        assertThat(DefaultMatrixToConverter().convert(url)).isEqualTo(Uri.parse("https://matrix.to/#/!abc:theforestnetwork.earth/\$event"))
     }
 }
