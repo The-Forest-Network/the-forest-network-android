@@ -140,6 +140,19 @@
                 <data android:host="room" />
             </intent-filter>
             <!--
+              Chat links from our website, shared with the iOS app
+              Example: theforestnetwork://room/!abc:theforestnetwork.earth/$event
+            -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+
+                <data android:scheme="theforestnetwork" />
+                <data android:host="room" />
+            </intent-filter>
+            <!--
               Conversation shortcuts offered in the Direct Share row of the system share sheet.
             -->
             <meta-data

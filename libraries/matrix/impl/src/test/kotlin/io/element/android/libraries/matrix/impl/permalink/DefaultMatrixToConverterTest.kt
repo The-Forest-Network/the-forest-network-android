@@ -55,4 +55,10 @@ class DefaultMatrixToConverterTest : RobolectricTest() {
         val url = Uri.parse("element://user/@alice:matrix.org")
         assertThat(DefaultMatrixToConverter().convert(url)).isEqualTo(Uri.parse("https://matrix.to/#/@alice:matrix.org"))
     }
+
+    @Test
+    fun `converting a chat link from our website returns a matrix-to url`() {
+        val url = Uri.parse("theforestnetwork://room/!abc:theforestnetwork.earth/\$event")
+        assertThat(DefaultMatrixToConverter().convert(url)).isEqualTo(Uri.parse("https://matrix.to/#/!abc:theforestnetwork.earth/\$event"))
+    }
 }
