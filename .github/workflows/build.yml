@@ -113,7 +113,7 @@ jobs:
             | sed -n "s/^package: .* versionCode='\([0-9]*\)' versionName='\([^']*\)'.*/\1 \2/p")
           # The last digit of the APK's version code is its ABI, see abiVersionCodes in app/build.gradle.kts
           echo "version=Version $name ($((code / 10))). The app shows it as $name ($code)." >> "$GITHUB_OUTPUT"
-      - name: Add or update PR comment with the install link
+      - name: Add a PR comment with the install link
         # Builds from forks are never hosted
         if: ${{ matrix.variant == 'debug' && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository }}
         continue-on-error: true
@@ -122,8 +122,10 @@ jobs:
           message: |
             :iphone: Install the debug build (arm64 only) on your phone: https://builds.theforestnetwork.earth/pr/${{ github.event.pull_request.number }}/app.apk
             ${{ steps.apk_info.outputs.version }}
-            Built ${{ steps.apk_info.outputs.time }} from ${{ github.event.pull_request.head.sha }}. The link can take a few minutes to update.
+            Built ${{ steps.apk_info.outputs.time }} from ${{ github.event.pull_request.head.sha }}. The link always installs this PR's newest build, and can take a few minutes to update.
           identifier: "GITHUB_COMMENT_INSTALL_LINK"
+          # A new comment for each build, as GitHub doesn't notify anyone about edits
+          single_comment: false
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - uses: rnkdsh/action-upload-diawi@76778fcd1f9f589efaaa62f63d5f03430bbb1306 # v1.5.13
