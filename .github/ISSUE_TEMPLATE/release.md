@@ -9,10 +9,14 @@ assignees: ''
 
 Copy this checklist into a new issue for each Google Play release. Delete anything that doesn't apply.
 
+Why it works this way: [decision 0005](https://github.com/The-Forest-Network/the-forest-network-meta/blob/main/Decisions/0005-release-branches.md). For a hotfix, start `hotfix/<version>` from `main` and use it wherever this says `release/<version>`.
+
 ## Before the build
 
 - [ ] Every PR for the release is merged into `develop`.
-- [ ] `VERSION_CODE` and `VERSION_NAME` in `plugins/src/main/kotlin/Versions.kt` are bumped, and `VERSION_CODE` is higher than any build already uploaded to Play Console.
+- [ ] Create `release/<version>` from `develop`. From here on, only fixes for this release go on it; don't merge `develop` into it.
+- [ ] Open a `release/<version>` → `main` PR with exactly one `PR-` label (e.g. `PR-Misc`). Leave it open until the release is live.
+- [ ] On the release branch, bump `VERSION_CODE` and `VERSION_NAME` in `plugins/src/main/kotlin/Versions.kt`. Play Console shows `VERSION_CODE` multiplied by 10, so take the highest number there on any track, divide by 10 and add 1 (50 means enter 6).
 - [ ] `tools/manifest/gplay/release/aaptDump.txt` is regenerated to match. It embeds the exact versionCode (multiplied by 10 for the ABI suffix) and versionName, and the "Check manifest has not changed" CI job diffs against it verbatim.
 - [ ] Add a changelog file under `fastlane/metadata/android/en-US/changelogs/` if the release needs one (named after the final versionCode).
 - [ ] Anything the app links to is live: terms, privacy policy, support page, support email (send a test message).
@@ -20,12 +24,11 @@ Copy this checklist into a new issue for each Google Play release. Delete anythi
 
 ## Build
 
-- [ ] Open a `develop` → `main` PR with exactly one `pr-` label (e.g. `pr-misc`). Merge it with a **merge commit** (not squash or rebase).
-- [ ] The "Create release App Bundle and APKs" workflow runs on the push to `main` (or trigger it with `workflow_dispatch`) and succeeds.
-- [ ] Download the `elementx-app-gplay-bundle-unsigned` artifact.
-- [ ] Sign the `.aab` with the upload key. Keep the keystore and passwords out of the repo, chat and issues.
+- [ ] Check out the latest commit of the release branch. `git status` is clean.
+- [ ] `local.properties` has the `services.maptiler.*` keys, or maps won't work in the build.
+- [ ] In Android Studio: **Build → Generate Signed App Bundle / APK → Android App Bundle**, select the existing upload key (don't create a new one) and the `gplayRelease` variant. Keep the keystore and passwords out of the repo, chat and issues.
 - [ ] Confirm the signed bundle has the expected package name, versionCode and versionName.
-- [ ] Tag the released commit `v<version>` and push only that tag (`git push origin <tag>`, never `--tags`).
+- [ ] Tag the commit you built from `<version>-<build>`, where `<build>` is `VERSION_CODE` (e.g. `1.2.0-6`), and push only that tag (`git push origin <tag>`, never `--tags`).
 
 ## Test the build
 
@@ -40,7 +43,7 @@ Copy this checklist into a new issue for each Google Play release. Delete anythi
 
 ## Play Console
 
-- [ ] Promote the build to the production track (or a staged rollout).
+- [ ] Promote the tested build to the production track (or a staged rollout). Don't make a new one.
 - [ ] "What's new" text is written.
 - [ ] Store listing and screenshots meet current requirements.
 - [ ] Data safety form, privacy policy URL, content rating and target audience answers are correct.
@@ -52,11 +55,13 @@ Copy this checklist into a new issue for each Google Play release. Delete anythi
 
 - [ ] Demo account and servers (homeserver, auth service) stay up.
 - [ ] Watch the support mailbox and the Play Console inbox; reply to reports and Google's questions promptly.
-- [ ] If rejected: fix, bump the versionCode, re-run this checklist from the top, and reply in Play Console.
+- [ ] If rejected: fix it on the release branch, bump `VERSION_CODE`, re-run this checklist from "Build", and reply in Play Console.
 
 ## After approval
 
 - [ ] Roll out to 100% when the staged rollout looks healthy (crash rate, reports).
-- [ ] Publish a GitHub Release from the tag (optional; `--generate-notes` uses the `pr-` labels).
-- [ ] Merge `main` back into `develop` if the branches diverged.
+- [ ] Once it is live, merge the release PR into `main` with a **merge commit** (not squash or rebase). This runs the release workflow; don't upload its bundle.
+- [ ] Publish a GitHub Release from the live build's tag: `gh release create <version>-<build> --verify-tag --title "<version>" --generate-notes --latest`. The notes use the `PR-` labels.
+- [ ] Merge `main` into `develop`, also with a merge commit.
+- [ ] If another release is being tested, merge `main` into its branch too, and upload it again with a higher `VERSION_CODE`.
 - [ ] Close this issue.
