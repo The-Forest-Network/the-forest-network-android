@@ -7,7 +7,7 @@ assignees: ''
 
 ---
 
-Copy this checklist into a new issue for each Google Play release. Delete anything that doesn't apply.
+Delete anything that doesn't apply.
 
 Why it works this way: [decision 0005](https://github.com/The-Forest-Network/the-forest-network-meta/blob/main/Decisions/0005-release-branches.md). For a hotfix, start `hotfix/<version>` from `main` and use it wherever this says `release/<version>`.
 
